@@ -1,0 +1,50 @@
+<h1>Hasil klasifikasi</h1>
+<form class="panel" method="get">
+  <% if (warning) { %><p class="error"><%= warning %></p><% } %>
+  <label>Urutkan
+    <select name="sort">
+      <% [['rank','Peringkat Pareto'],['name','Nama'],['category','Kategori'],['price','Harga'],['demand','Permintaan'],['value','Nilai tahunan']].forEach(([v,t]) => { %>
+        <option value="<%= v %>" <%= query.sort === v ? 'selected' : '' %>><%= t %></option>
+      <% }) %>
+    </select>
+  </label>
+  <select name="order">
+    <option value="asc">Naik</option>
+    <option value="desc" <%= query.order === 'desc' ? 'selected' : '' %>>Turun</option>
+  </select>
+  <label>Kelas
+    <select name="cls">
+      <option value="">Semua</option>
+      <% ['A','B','C'].forEach(c => { %><option <%= query.cls === c ? 'selected' : '' %>><%= c %></option><% }) %>
+    </select>
+  </label>
+  <label>Batas A (%) <input type="number" name="limitA" value="<%= query.limitA %>" style="width:80px"></label>
+  <label>Batas B (%) <input type="number" name="limitB" value="<%= query.limitB %>" style="width:80px"></label>
+  <button>Terapkan</button>
+</form>
+<div class="panel">
+  <table>
+    <tr><th>Kelas</th><th>Jumlah item</th><th>% item</th><th>Nilai tahunan</th><th>% nilai</th></tr>
+    <% summary.forEach(s => { %>
+    <tr><td><span class="badge <%= s.cls %>"><%= s.cls %></span></td><td><%= s.count %></td>
+      <td><%= s.itemPercent.toFixed(1) %>%</td><td><%= rupiah(s.value) %></td><td><%= s.valuePercent.toFixed(1) %>%</td></tr>
+    <% }) %>
+  </table>
+</div>
+<div class="panel">
+  <table>
+    <tr><th>Peringkat</th><th>Produk</th><th>Harga</th><th>Permintaan</th><th>Nilai tahunan</th><th>% / kumulatif</th><th>Kelas</th><th>Status prioritas pengadaan</th></tr>
+    <% items.forEach(i => { %>
+    <tr>
+      <td><%= i.rank %></td>
+      <td><%= i.name %><br><small><%= i.category %></small></td>
+      <td><%= rupiah(i.price) %></td><td><%= i.demand %></td><td><%= rupiah(i.annualValue) %></td>
+      <td><%= i.percent.toFixed(1) %>% / <%= i.cumulative.toFixed(1) %>%
+        <div class="bar" style="width:<%= i.cumulative %>%"></div></td>
+      <td><span class="badge <%= i.className %>"><%= i.className %></span></td>
+      <td><b><%= i.getPriority() %></b><br><small><%= i.getAction() %></small></td>
+    </tr>
+    <% }) %>
+  </table>
+  <% if (!items.length) { %><p>Tidak ada produk untuk ditampilkan.</p><% } %>
+</div>

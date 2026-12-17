@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Klasifikasi Persediaan</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #eef1f4; color: #172b3a }
+    nav { background: #173f5f; padding: 14px 24px; border-bottom: 5px solid #f2b705 }
+    nav a { color: #fff; margin-right: 20px; text-decoration: none }
+    main { max-width: 1100px; margin: auto; padding: 24px }
+    .panel { background: #fff; padding: 18px; margin-bottom: 18px; overflow-x: auto }
+    table { width: 100%; border-collapse: collapse }
+    th, td { padding: 9px; border-bottom: 1px solid #d8dee4; text-align: left }
+    input, select, button, .btn { font: inherit; padding: 8px 10px; margin: 4px 8px 4px 0 }
+    button, .btn { background: #173f5f; color: #fff; border: 0; cursor: pointer; text-decoration: none }
+    .danger { background: #a32d2d }
+    .badge { padding: 3px 12px; font-weight: 700 }
+    .A { background: #f6c1bb } .B { background: #ffe29a } .C { background: #cde5d4 }
+    .bar { height: 7px; background: #173f5f }
+    .error { color: #a32d2d }
+  </style>
+</head>
+<body>
+  <nav><a href="/">Home</a><a href="/products">Form Input</a><a href="/results">Results</a></nav>
+  <main><%- body %></main>
+</body>
+</html>

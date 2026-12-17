@@ -1,0 +1,17 @@
+<h1>Sistem Klasifikasi Persediaan Multi-Produk</h1>
+<p>Analisis Pareto (ABC) untuk menentukan prioritas pengadaan.</p>
+<div class="panel">
+  <p><b><%= productCount %></b> produk dalam <b><%= categoryCount %></b> kategori,
+     total nilai pemakaian tahunan <b><%= rupiah(total) %></b></p>
+  <a class="btn" href="/products">Kelola produk</a>
+  <a class="btn" href="/results">Lihat klasifikasi</a>
+</div>
+<div class="panel">
+  <h3>Cara kerja</h3>
+  <ol>
+    <li>Nilai tahunan = harga satuan × permintaan tahunan.</li>
+    <li>Produk diurutkan dari nilai terbesar (Merge Sort).</li>
+    <li>Persentase kumulatif dihitung, lalu dibagi ke kelas A, B, dan C.</li>
+    <li>Setiap kelas mendapat status prioritas pengadaan.</li>
+  </ol>
+</div>

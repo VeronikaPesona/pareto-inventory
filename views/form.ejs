@@ -1,0 +1,35 @@
+<div class="panel">
+  <h2><%= editId ? 'Ubah produk' : 'Tambah produk' %></h2>
+  <% errors.forEach(e => { %><p class="error"><%= e %></p><% }) %>
+  <form method="post" action="<%= editId ? '/products/' + editId : '/products' %>">
+    <input name="name" placeholder="Nama produk" value="<%= product.name || '' %>" required>
+    <select name="category_id" required>
+      <option value="">Pilih kategori</option>
+      <% cats.forEach(c => { %>
+        <option value="<%= c.id %>" <%= c.id == product.category_id ? 'selected' : '' %>><%= c.name %></option>
+      <% }) %>
+    </select>
+    <input type="number" name="unit_price" min="1" placeholder="Harga satuan (Rp)" value="<%= product.unit_price || '' %>" required>
+    <input type="number" name="annual_demand" min="0" placeholder="Permintaan per tahun" value="<%= product.annual_demand ?? '' %>" required>
+    <button><%= editId ? 'Simpan perubahan' : 'Tambah produk' %></button>
+    <% if (editId) { %><a href="/products">Batal</a><% } %>
+  </form>
+</div>
+<div class="panel">
+  <h2>Daftar produk</h2>
+  <table>
+    <tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Permintaan/tahun</th><th>Aksi</th></tr>
+    <% list.forEach(p => { %>
+    <tr>
+      <td><%= p.name %></td><td><%= p.category_name %></td>
+      <td><%= rupiah(p.unit_price) %></td><td><%= p.annual_demand %></td>
+      <td>
+        <a class="btn" href="/products/<%= p.id %>/edit">Ubah</a>
+        <form method="post" action="/products/<%= p.id %>/delete" style="display:inline"
+              onsubmit="return confirm('Hapus produk ini?')"><button class="danger">Hapus</button></form>
+      </td>
+    </tr>
+    <% }) %>
+  </table>
+  <% if (!list.length) { %><p>Belum ada produk. Tambahkan lewat form di atas.</p><% } %>
+</div>

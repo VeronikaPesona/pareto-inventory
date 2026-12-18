@@ -1,33 +1,60 @@
-// Class induk: operasi database umum (asynchronous)
 class Repository {
-  constructor(db, table) {
+  constructor(db, model) {
     this.db = db;
-    this.table = table;
+    this.model = model;
   }
-  findAll() { return this.db.all(`SELECT * FROM ${this.table} ORDER BY id`); }
-  findById(id) { return this.db.get(`SELECT * FROM ${this.table} WHERE id = ?`, id); }
-  delete(id) { return this.db.run(`DELETE FROM ${this.table} WHERE id = ?`, id); }
+
+  async findAll() {
+    return this.model.findAll();
+  }
+
+  async findById(id) {
+    return this.model.findByPk(id);
+  }
+
+  async create(data) {
+    return this.model.create(data);
+  }
+
+  async update(id, data) {
+    const [affectedRows] = await this.model.update(data, { where: { id } });
+    return affectedRows > 0;
+  }
+
+  async delete(id) {
+    return (await this.model.destroy({ where: { id } })) > 0;
+  }
 }
 
+/** Operasi kategori — hanya perlu findAll di UI saat ini, sisanya diwarisi. */
 class CategoryRepository extends Repository {
-  constructor(db) { super(db, 'categories'); }
+  constructor(db) {
+    super(db, db.Category);
+  }
 }
 
+/**
+ * Operasi produk — override findAll() agar hasil JOIN-nya berbentuk objek
+ * datar dengan category_name, SAMA seperti hasil raw SQL sebelumnya
+ * (POLYMORPHISM: subclass mengubah perilaku method milik induk).
+ */
 class ProductRepository extends Repository {
-  constructor(db) { super(db, 'products'); }
+  constructor(db) {
+    super(db, db.Product);
+  }
 
-  // Override (polymorphism): sertakan nama kategori dengan JOIN
-  findAll() {
-    return this.db.all(`SELECT p.*, c.name AS category_name FROM products p
-      JOIN categories c ON c.id = p.category_id ORDER BY p.id`);
-  }
-  create(p) {
-    return this.db.run('INSERT INTO products (category_id, name, unit_price, annual_demand) VALUES (?,?,?,?)',
-      p.category_id, p.name, p.unit_price, p.annual_demand);
-  }
-  update(id, p) {
-    return this.db.run('UPDATE products SET category_id=?, name=?, unit_price=?, annual_demand=? WHERE id=?',
-      p.category_id, p.name, p.unit_price, p.annual_demand, id);
+  async findAll() {
+    const rows = await this.model.findAll({
+      include: { model: this.db.Category, attributes: ['name'] } // LEFT JOIN categories
+    });
+
+    return rows.map((row) => {
+      const obj = row.toJSON(); // instance Sequelize -> objek biasa (aman untuk EJS)
+      obj.category_name = obj.Category ? obj.Category.name : null;
+      delete obj.Category; // hapus properti bersarang bawaan include
+      return obj;
+    });
   }
 }
-module.exports = { CategoryRepository, ProductRepository };
+
+module.exports = { Repository, CategoryRepository, ProductRepository };

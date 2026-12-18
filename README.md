@@ -6,7 +6,7 @@ Aplikasi web untuk klasifikasi persediaan multi-produk menggunakan Analisis Pare
 
 * **Node.js + Express** (web server & routing)
 * **EJS + express-ejs-layouts** (templating)
-* **SQLite3 + sqlite** (database, relasi one-to-many kategori → produk)
+* **SQLite via Sequelize ORM** (relasi one-to-many kategori->produk)
 
 ## Konsep OOP yang Digunakan
 
